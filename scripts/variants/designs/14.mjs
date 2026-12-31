@@ -18,33 +18,33 @@ export default {
   },
   panels: {
     hero(t, phone) {
-      const W = phone ? 440 : 880, m = phone ? 12 : 20, u = (W - 2 * m) / 6.5, g = phone ? 4 : 7; let body = '', y = m;
-      const cap = (x, w, c, s, ink) => key(m + x * u + g / 2, y + g / 2, w * u - g, u - g, c, phone ? 9 : 15) + (s ? text(m + (x + w / 2) * u, y + u * 0.61, s, { f: B, s: u * 0.52, c: ink, a: 'middle' }) : '');
-      [...'Nazmul'].forEach((c, i) => { body += cap(i, 1, i ? t.cap : HEX[0], c, i ? t.fg : '#ffffff'); }); body += cap(6, 0.5, t.cap2); y += u;
-      body += cap(0, 0.5, t.cap2); [...'Nahid'].forEach((c, i) => { body += cap(i + 0.5, 1, i ? t.cap : HEX[3], c, i ? t.fg : '#ffffff'); }); body += cap(5.5, 1, HEX[1]) + icon('code', m + 6 * u - u * 0.2, y + u * 0.24, u * 0.4, '#20242d', 2.4); y += u;
+      const W = phone ? 440 : 880, m = phone ? 12 : 20, u = (W - 2 * m) / 6.5, g = phone ? 4 : 7, uh = phone ? u : 92; let body = '', y = m;
+      const cap = (x, w, c, s, ink) => key(m + x * u + g / 2, y + g / 2, w * u - g, uh - g, c, phone ? 9 : 15) + (s ? text(m + (x + w / 2) * u, y + uh * (phone ? 0.61 : 0.64), s, { f: B, s: uh * (phone ? 0.52 : 0.62), c: ink, a: 'middle' }) : '');
+      [...'Nazmul'].forEach((c, i) => { body += cap(i, 1, i ? t.cap : HEX[0], c, i ? t.fg : '#ffffff'); }); body += cap(6, 0.5, t.cap2); y += uh;
+      body += cap(0, 0.5, t.cap2); [...'Nahid'].forEach((c, i) => { body += cap(i + 0.5, 1, i ? t.cap : HEX[3], c, i ? t.fg : '#ffffff'); }); body += cap(5.5, 1, HEX[1]) + icon('code', m + 6 * u - uh * 0.22, y + uh * 0.24, uh * 0.45, '#20242d', 2.4); y += uh;
       // Space bar carries the headline
       const line = HEADLINE.join(' '), bar = (h, w, c, x = 0) => key(m + x + g / 2, y + g / 2, w - g, h - g, c, phone ? 9 : 15), w = W - 2 * m;
-      const bh = phone ? 108 : 104; body += bar(bh, w, t.cap);
-      if (phone) body += para(m + 26, y + 43, line, w - 44, { f: B, s: 27, c: t.fg, ls: -0.02, lh: 1.15 }).body; else body += text(W / 2, y + 58, line, { f: B, s: fit(line, w - 130, B, -0.015), c: t.fg, a: 'middle', ls: -0.015 });
+      const bh = phone ? 100 : 84; body += bar(bh, w, t.cap);
+      if (phone) body += para(m + 26, y + 40, line, w - 44, { f: B, s: 27, c: t.fg, ls: -0.02, lh: 1.15 }).body; else body += text(W / 2, y + 49, line, { f: B, s: Math.min(36, fit(line, w - 130, B, -0.015)), c: t.fg, a: 'middle', ls: -0.015 });
       y += bh;
-      const facts = [[ROLE, 'at AppifyLab'], ['Working on', 'EzyCourse, EzyStudio, EzyCommunity'], ['Based in', FACTS[2][2]]], fh = phone ? 72 : 82, ws = phone ? [w, w, w] : [w * 0.27, w * 0.46, w * 0.27]; let x = 0;
-      facts.forEach(([k, v], i) => { body += bar(fh, ws[i], t.cap2, x) + text(m + x + 26, y + 31, k, { f: R, s: 16, c: t.fg }) + text(m + x + 26, y + 53, v, { f: B, s: 17.5, c: t.fg }); if (phone) y += fh; else x += ws[i]; });
+      const facts = [[ROLE, 'at AppifyLab'], ['Working on', 'EzyCourse, EzyStudio, EzyCommunity'], ['Based in', FACTS[2][2]]], fh = phone ? 62 : 68, ws = phone ? [w, w, w] : [w * 0.27, w * 0.46, w * 0.27]; let x = 0;
+      facts.forEach(([k, v], i) => { body += bar(fh, ws[i], t.cap2, x) + text(m + x + 26, y + 26, k, { f: R, s: 15, c: t.fg }) + text(m + x + 26, y + 46, v, { f: B, s: 16.5, c: t.fg }); if (phone) y += fh; else x += ws[i]; });
       if (!phone) y += fh;
       return { w: W, h: y + m, body: deck(t, 0, 0, W, y + m) + body };
     },
     stack(t, phone) {
       const W = phone ? 440 : 880; let y = 0, body = '';
-      const g = grid(STACK, phone ? 1 : 2, W, 14, (k, x, w) => {
-        const fl = flow(k.items, w - 36, (it) => tw(it[0], 16, B) + 58, 6, 54);
-        return { h: fl.h + 68, paint: (yy, h) => deck(t, x, yy, w, h) + text(x + 22, yy + 38, k.title, { f: B, s: 22, c: t.fg, ls: -0.015 })
-          + fl.at.map((c) => { const dk = parseInt(c.it[1].slice(0, 2), 16) + parseInt(c.it[1].slice(2, 4), 16) + parseInt(c.it[1].slice(4), 16) < 130, face = dk ? '#2b2f38' : `#${c.it[1]}`, ink = `#${c.it[3] ?? 'ffffff'}`; return key(x + 18 + c.x, yy + 56 + c.y, c.w, 48, face, 9) + logo(c.it, x + 32 + c.x, yy + 67 + c.y, 19, ink) + text(x + 59 + c.x, yy + 82.5 + c.y, c.it[0], { f: B, s: 16, c: c.it[3] === '000000' ? '#000000' : '#ffffff' }); }).join('') };
+      const g = grid(STACK, phone ? 1 : 2, W, 10, (k, x, w) => {
+        const fl = flow(k.items, w - 36, (it) => tw(it[0], 15, B) + 50, 6, 44);
+        return { h: fl.h + 50, paint: (yy, h) => deck(t, x, yy, w, h) + text(x + 22, yy + 31, k.title, { f: B, s: 20, c: t.fg, ls: -0.015 })
+          + fl.at.map((c) => { const dk = parseInt(c.it[1].slice(0, 2), 16) + parseInt(c.it[1].slice(2, 4), 16) + parseInt(c.it[1].slice(4), 16) < 130, face = dk ? '#2b2f38' : `#${c.it[1]}`, ink = `#${c.it[3] ?? 'ffffff'}`; return key(x + 18 + c.x, yy + 43 + c.y, c.w, 40, face, 9) + logo(c.it, x + 30 + c.x, yy + 52 + c.y, 17, ink) + text(x + 54 + c.x, yy + 65.5 + c.y, c.it[0], { f: B, s: 15, c: c.it[3] === '000000' ? '#000000' : '#ffffff' }); }).join('') };
       });
       return { w: W, h: g.h, body: g.body };
     },
     about(t, phone) {
-      const W = phone ? 440 : 880, g = grid(ABOUT, phone ? 1 : 2, W, 14, (a, x, w, i) => {
-        const p = (y) => para(x + 92, y, a.text, w - 114, { f: R, s: 16.5, c: t.mute, lh: 1.42 }), c = HEX[(i + (i >> 1)) % 4];
-        return { h: Math.max(92, p(0).h + 68), paint: (y, h) => deck(t, x, y, w, h) + key(x + 20, y + 20, 56, 54, c, 10) + icon(a.icon, x + 36, y + 32, 24, c === HEX[1] ? '#20242d' : '#ffffff', 2.2) + text(x + 92, y + 40, a.head, { f: B, s: 21, c: t.fg, ls: -0.01 }) + p(y + 65).body };
+      const W = phone ? 440 : 880, g = grid(ABOUT, phone ? 1 : 2, W, 10, (a, x, w, i) => {
+        const p = (y) => para(x + 78, y, a.text, w - 96, { f: R, s: phone ? 16.5 : 15.5, c: t.mute, lh: 1.36 }), c = HEX[(i + (i >> 1)) % 4];
+        return { h: p(0).h + 52, paint: (y, h) => deck(t, x, y, w, h) + key(x + 18, y + 17, 46, 46, c, 10) + icon(a.icon, x + 31, y + 27, 20, c === HEX[1] ? '#20242d' : '#ffffff', 2.2) + text(x + 78, y + 32, a.head, { f: B, s: 19, c: t.fg, ls: -0.01 }) + p(y + 53).body };
       });
       return { w: W, h: g.h, body: g.body };
     },

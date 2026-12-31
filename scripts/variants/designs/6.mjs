@@ -21,10 +21,10 @@ export default {
   },
   panels: {
     hero(t, phone, d) {
-      const W = phone ? 440 : 880, H = phone ? 620 : 560, m = phone ? 26 : 44, ms = months(d);
+      const W = phone ? 440 : 880, H = phone ? 560 : 430, m = phone ? 26 : 44, ms = months(d);
       const max = Math.max(...ms.flatMap((x) => x.days.map((k) => k.count))) * 0.75;
       let body = rect(0, 0, W, H, 'url(#sky)');
-      const top = phone ? 330 : 296, step = (H - top - 14) / 11, amp = phone ? 84 : 104;
+      const top = phone ? 290 : 226, step = (H - top - 14) / 11, amp = phone ? 78 : 80;
       ms.forEach((mo, i) => {
         const base = top + i * step, c = i < 6 ? mix(t.far, t.mid, i / 6) : mix(t.mid, t.near, (i - 6) / 5);
         const pts = profile(mo, max).map((v, k) => [(k / 30) * W, base - v * amp * (0.7 + i * 0.03) + 8]);
@@ -32,9 +32,9 @@ export default {
         body += `<path d="${p}L${W} ${H}L0 ${H}Z" fill="${c}"/>` + path(p, t.line, 1.3, ` stroke-opacity="${n1(0.55 + i * 0.04)}"`);
       });
       body = `<g clip-path="url(#r)">${body}</g>`;
-      let y = phone ? 62 : 80;
-      body += text(m - 2, y, NAME, { f: R, s: phone ? 44 : 60, c: t.fg, ls: -0.04 }) + text(m, y + 30, ROLE, { f: R, s: phone ? 18 : 20, c: t.mute }); y += phone ? 76 : 78;
-      const h = para(m, y, HEADLINE.join(' '), phone ? 330 : 380, { f: R, s: phone ? 22 : 24, c: t.fg, lh: 1.25 }); body += h.body;
+      let y = phone ? 62 : 68;
+      body += text(m - 2, y, NAME, { f: R, s: phone ? 44 : 54, c: t.fg, ls: -0.04 }) + text(m, y + 30, ROLE, { f: R, s: phone ? 18 : 20, c: t.mute }); y += phone ? 72 : 68;
+      const h = para(m, y, HEADLINE.join(' '), phone ? 330 : 380, { f: R, s: phone ? 22 : 22, c: t.fg, lh: 1.25 }); body += h.body;
       return { w: W, h: H, body, defs: `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${t.sky[0]}"/><stop offset=".7" stop-color="${t.sky[1]}"/></linearGradient><clipPath id="r"><rect width="${W}" height="${H}" rx="18"/></clipPath>` };
     },
     activity(t, phone, d) {
@@ -51,19 +51,19 @@ export default {
       const W = phone ? 440 : 880, cw = phone ? 440 : 410; let y = [22, 22], body = '';
       ABOUT.forEach((a, i) => {
         const c = phone ? 0 : i % 2, x = c * 470;
-        body += text(x, y[c], a.head, { f: R, s: 23, c: t.page, ls: -0.01 });
-        const p = para(x, y[c] + 28, a.text, cw, { f: R, s: 16, c: t.soft, lh: 1.5 }); body += p.body; y[c] += p.h + 62;
+        body += text(x, y[c], a.head, { f: R, s: 21, c: t.page, ls: -0.01 });
+        const p = para(x, y[c] + 25, a.text, cw, { f: R, s: 15.5, c: t.soft, lh: 1.4 }); body += p.body; y[c] += p.h + 46;
         if (c === 1) y = [Math.max(...y), Math.max(...y)];
       });
-      return { w: W, h: Math.max(...y) - 36, body };
+      return { w: W, h: Math.max(...y) - 28, body };
     },
     stack(t, phone) {
-      const W = phone ? 440 : 880, cols = phone ? 2 : 4; let y = 0, body = '';
+      const W = phone ? 440 : 880, cc = phone ? 2 : 4; let y = 0, body = '';
       STACK.forEach((g) => {
-        body += rect(0, y, W, 1, t.rule) + text(0, y + 35, g.title, { f: R, s: 21, c: t.page });
-        const x0 = phone ? 0 : 200, cw = (W - x0) / (phone ? 2 : 3.0), cc = phone ? 2 : 3, y0 = phone ? y + 66 : y + 34;
-        g.items.forEach((it, i) => { const x = x0 + (i % cc) * cw, yy = y0 + Math.floor(i / cc) * 34; body += logo(it, x, yy - 15, 19, t.page) + text(x + 31, yy, it[0], { f: R, s: 17, c: t.page }); });
-        y = y0 + Math.ceil(g.items.length / cc) * 34 - 4;
+        body += rect(0, y, W, 1, t.rule) + text(0, y + 28, g.title, { f: R, s: 19, c: t.page });
+        const x0 = phone ? 0 : 200, cw = (W - x0) / cc, y0 = phone ? y + 56 : y + 28;
+        g.items.forEach((it, i) => { const x = x0 + (i % cc) * cw, yy = y0 + Math.floor(i / cc) * 28; body += logo(it, x, yy - 14, 17, t.page) + text(x + 26, yy, it[0], { f: R, s: 15.5, c: t.page }); });
+        y = y0 + Math.ceil(g.items.length / cc) * 28 - 8;
       });
       return { w: W, h: y, body };
     },

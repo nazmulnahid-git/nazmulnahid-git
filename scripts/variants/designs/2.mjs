@@ -1,6 +1,6 @@
 // 2. Tenants: a multi-tenant building in isometric. Floors are the stack, the city is the year.
 import { FACTS, HEADLINE, INTRO, NAME, ROLE, STACK } from '../../build.mjs';
-import { ABOUT, fmt, para, poly, rect, text, tw } from '../lib.mjs';
+import { ABOUT, fmt, n1, para, poly, rect, text, tw } from '../lib.mjs';
 
 const R = 'BricolageGrotesque-Regular', B = 'BricolageGrotesque-Bold';
 const C = 0.866, S = 0.5;
@@ -38,16 +38,17 @@ export default {
   },
   panels: {
     hero(t, phone, d) {
-      const W = phone ? 440 : 880, H = phone ? 770 : 480, m = phone ? 28 : 44, days = d.days.slice(-150).map((x) => x.count > 12);
-      let body = rect(0, 0, W, H, t.bg, 20), y = phone ? 48 : 62;
+      const W = phone ? 440 : 880, H = phone ? 770 : 396, m = phone ? 28 : 44, days = d.days.slice(-150).map((x) => x.count > 12);
+      let body = rect(0, 0, W, H, t.bg, 20), y = phone ? 48 : 52;
       body += text(m, y, NAME, { f: B, s: 22, c: t.fg }) + text(m, y + 25, ROLE, { f: R, s: 17, c: t.mute });
-      y += phone ? 80 : 92;
-      const h = para(m, y, HEADLINE.join(' '), phone ? 390 : 420, { f: B, s: phone ? 37 : 44, c: t.fg, ls: -0.035, lh: 1.02 });
+      y += phone ? 80 : 80;
+      const h = para(m, y, HEADLINE.join(' '), phone ? 390 : 420, { f: B, s: phone ? 37 : 39, c: t.fg, ls: -0.035, lh: 1.02 });
       body += h.body; y += h.h - (phone ? 6 : 8);
       const p = para(m, y, INTRO, phone ? 380 : 370, { f: R, s: 17, c: t.mute, lh: 1.4 });
       body += p.body; y += p.h + 12;
       body += text(m, y, FACTS[0][2], { f: B, s: 16, c: t.fg }) + text(m, y + 23, FACTS[2][2], { f: R, s: 16, c: t.mute });
-      // One plot, three products
+      // One plot, three products. The scene is drawn large and scaled to the panel.
+      const front = body; body = '';
       const ox = phone ? 220 : 648, oy = phone ? 480 : 166;
       body += box(ox, oy, 250, 250, 0, [t.low[0], t.low[1], t.low[2]]) + box(ox, oy + 14, 250, 250, 14, t.low);
       const sites = [['EzyCourse', 14, 14, 100, 100, 140, 0], ['EzyStudio', 136, 14, 96, 100, 88, 1], ['EzyCommunity', 14, 136, 100, 96, 64, 2]];
@@ -60,7 +61,8 @@ export default {
       const ly = phone ? 748 : 446, names = sites.map((s) => s[0]), full = names.reduce((s, n) => s + tw(n, 15, B) + 40, -18);
       let lx = ox - full / 2;
       names.forEach((n, i) => { body += rect(lx, ly - 11, 13, 13, PAINT[i][1], 3) + text(lx + 20, ly, n, { f: B, s: 15, c: t.fg }); lx += tw(n, 15, B) + 40; });
-      return { w: W, h: H, body };
+      const z = phone ? 1 : 0.83;
+      return { w: W, h: H, body: `${front}<g transform="translate(${n1(ox * (1 - z))} ${phone ? 0 : 2}) scale(${z})">${body}</g>` };
     },
     about(t, phone) {
       const W = phone ? 440 : 880, cw = phone ? 440 : 418;
@@ -68,43 +70,43 @@ export default {
       ABOUT.forEach((a, i) => {
         const c = phone ? 0 : i % 2, x = c * 462, y = col[c];
         body += box(x + 17, y, 19, 19, 13 + (i % 3) * 5, PAINT[i % 6]) + text(x + 50, y + 15, a.head, { f: B, s: 20, c: t.fg, ls: -0.01 });
-        const p = para(x + 50, y + 40, a.text, cw - 50, { f: R, s: 16, c: t.mute, lh: 1.42 });
-        body += p.body; col[c] += p.h + 58;
+        const p = para(x + 50, y + 37, a.text, cw - 50, { f: R, s: phone ? 16 : 15, c: t.mute, lh: 1.36 });
+        body += p.body; col[c] += p.h + 47;
         if (!phone && c === 1) col[0] = col[1] = Math.max(...col);
       });
       return { w: W, h: Math.max(...col), body: `<g transform="translate(0 16)">${body}</g>` };
     },
     stack(t, phone) {
       const W = phone ? 440 : 880, n = STACK.length, m = phone ? 28 : 44;
-      const fh = phone ? 0 : 74, H = phone ? 0 : 60 + n * fh + 150;
+      const fh = phone ? 0 : 65, H = phone ? 0 : 60 + n * fh + 106;
       if (phone) {
         let y = 50, out = '';
         STACK.forEach((g, i) => {
           out += box(m + 26, y - 16, 28, 28, 12, PAINT[i]) + text(m + 68, y + 2, g.title, { f: B, s: 20, c: t.fg });
           const p = para(m + 68, y + 28, g.items.map((x) => x[0]).join(', '), 330, { f: R, s: 16, c: t.mute, lh: 1.42 });
-          out += p.body; y += p.h + 58;
+          out += p.body; y += p.h + 44;
         });
         return { w: W, h: y - 14, body: rect(0, 0, W, y - 14, t.bg, 20) + out };
       }
       let body = rect(0, 0, W, H, t.bg, 20);
-      const ox = 208, a = 160;
+      const ox = 208, a = 130;
       body += box(ox, 40 + (n - 1) * fh + 34, a + 24, a, 8, t.low);
       // Ground floor first, so each floor covers the one below
       for (let i = n - 1; i >= 0; i--) {
         const y = 40 + i * fh, g = STACK[i];
-        body += box(ox, y + 46, a, a - 24, 46, PAINT[i]) + windows(ox, y + 46, a, a - 24, 46, g.items.flatMap(() => [1, 0, 1]).concat(1), t.on, t.off);
+        body += box(ox, y + 46, a, a - 24, 42, PAINT[i]) + windows(ox, y + 46, a, a - 24, 42, g.items.flatMap(() => [1, 0, 1]).concat(1), t.on, t.off);
       }
       STACK.forEach((g, i) => {
-        const y = 40 + i * fh + 90;
+        const y = 40 + i * fh + 74;
         body += `<path d="M350 ${y - 14}H392" stroke="${PAINT[i][1]}" stroke-width="2"/>` + text(404, y - 9, g.title, { f: B, s: 19, c: t.fg });
-        body += para(404, y + 13, g.items.map((x) => x[0]).join(', '), 440, { f: R, s: 15.5, c: t.mute, lh: 1.3 }).body;
+        body += para(404, y + 10, g.items.map((x) => x[0]).join(', '), 440, { f: R, s: 14.5, c: t.mute, lh: 1.2 }).body;
       });
       return { w: W, h: H, body };
     },
     activity(t, phone, d) {
-      const W = phone ? 440 : 880, m = phone ? 28 : 44, ws = phone ? d.lastYear.slice(-27) : d.lastYear, u = phone ? 12.5 : 13.2;
+      const W = phone ? 440 : 880, m = phone ? 28 : 44, ws = phone ? d.lastYear.slice(-27) : d.lastYear, u = phone ? 12.5 : 11.6;
       const max = Math.max(...ws.flat().map((x) => x.count)), n = ws.length;
-      const wide = (n + 7) * u * C, x0 = (W - wide) / 2 + 7 * u * C, y0 = phone ? 210 : 120, tall = 78;
+      const wide = (n + 7) * u * C, x0 = (W - wide) / 2 + 7 * u * C, y0 = phone ? 200 : 96, tall = 78;
       const H = y0 + (n + 7) * u * S + 34;
       let body = rect(0, 0, W, H, t.bg, 20);
       ws.forEach((w, i) => w.forEach((x, j) => {

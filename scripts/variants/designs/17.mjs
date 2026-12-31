@@ -1,6 +1,6 @@
 // 17. Stickers: a laptop lid covered in die-cut meme stickers. All the doodles are original.
 import { HEADLINE, ROLE, STACK } from '../../build.mjs';
-import { ABOUT, circle, fit, flow, fmt, grid, logo, para, path, rect, text, tw } from '../lib.mjs';
+import { ABOUT, circle, fit, flow, fmt, grid, logo, n1, para, path, rect, text, tw } from '../lib.mjs';
 
 const I = 'BigShoulders-Bold', B = 'BricolageGrotesque-Bold', R = 'BricolageGrotesque-Regular', INK = '#17151f';
 // The die cut: a rounded white border around any shape, plus a small shadow
@@ -35,7 +35,7 @@ export default {
   },
   panels: {
     hero(t, phone, d) {
-      const W = phone ? 440 : 880, H = phone ? 760 : 506; let b = lid(t, W, H);
+      const W = phone ? 440 : 880, H = phone ? 760 : 438, z = phone ? 1 : 0.865; let b = lid(t, W, H);
       const tag = (s, size, bg, c, f = B) => { const w = tw(s, size, f) + size * 1.2; return rect(-w / 2, -size * 0.95, w, size * 1.65, bg, size * 0.35) + text(0, size * 0.25, s, { f, s: size, c, a: 'middle' }); };
       const nm = (s) => text(0, 0, s, { f: I, s: phone ? 118 : 130, c: '#ff3b4e', a: 'middle', ls: -0.01, x: ` stroke="${INK}" stroke-width="7" stroke-linejoin="round" paint-order="stroke"` });
       const head = (w, size) => { const p = para(0, 0, HEADLINE.join(' '), w - 40, { f: B, s: size, c: INK, ls: -0.02, lh: 1.1 }); return `<g transform="translate(${-w / 2} ${-p.h / 2})">${rect(0, -size * 0.45, w, p.h + size * 0.75, '#ffe14d', 14, O)}<g transform="translate(20 ${size * 0.72})">${p.body}</g></g>`; };
@@ -43,23 +43,23 @@ export default {
       const items = phone
         ? [[215, 122, -5, nm('NAZMUL')], [226, 232, 3, nm('NAHID')], [220, 278, -2, tag(ROLE, 25, INK, '#ffffff')], [190, 372, -2, head(330, 31)], [368, 462, 9, seal(), 0.86], [84, 494, -8, cat(), 1.15], [214, 484, 5, tag('EzyCourse', 21, '#4db5ff', INK)], [226, 534, -4, tag('EzyStudio', 21, '#7ed957', INK)], [250, 584, 3, tag('EzyCommunity', 21, '#ff9ecb', INK)], [78, 662, 7, duck(), 0.95], [364, 664, -8, mug(), 0.95], [226, 656, -2, tag('AppifyLab', 25, '#ffffff', '#6c5cff')], [226, 712, 2, tag('Made in Sylhet', 21, '#0a8f5b', '#ffffff')]]
         : [[228, 146, -5, nm('NAZMUL')], [296, 278, 2, nm('NAHID')], [600, 66, 3, tag(ROLE, 29, INK, '#ffffff')], [656, 164, -3, head(360, 36)], [92, 262, -9, cat(), 1.1], [546, 306, 7, seal(), 1], [746, 290, 8, mug(), 1.15], [676, 384, -5, tag('AppifyLab', 23, '#ffffff', '#6c5cff')], [112, 410, 6, duck(), 1.15], [288, 368, -3, tag('EzyCourse', 27, '#4db5ff', INK)], [282, 434, 3, tag('EzyStudio', 27, '#7ed957', INK)], [488, 430, -3, tag('EzyCommunity', 27, '#ff9ecb', INK)], [738, 448, 3, tag('Made in Sylhet', 24, '#0a8f5b', '#ffffff')]];
-      b += items.map(([x, y, r, g, k]) => st(x, y, r, g, k)).join('');
+      b += `<g transform="translate(${n1((W - W * z) / 2)} 0) scale(${z})">${items.map(([x, y, r, g, k]) => st(x, y, r, g, k)).join('')}</g>`;
       return { w: W, h: H, defs, body: b };
     },
     about(t, phone) {
-      const W = phone ? 440 : 880, m = 26, g = grid(ABOUT, phone ? 1 : 2, W - 2 * m, 28, (a, x, w, i) => { const p = (y) => para(20, y, a.text, w - 40, { f: R, s: 17, c: INK, lh: 1.36 }), jw = w - 150, js = Math.min(38, fit(JOKE[i].toUpperCase(), jw, I));
-        return { h: p(0).h + 156, paint: (y, h) => st(m + x, m + y, [-0.9, 0.8, 0.7, -0.8][i % 4], rect(0, 0, w, h, FILL[i], 14) + `<g transform="translate(68 64) scale(.88) rotate(${[-6, 5][i % 2]})">${DOODLE[i]()}</g>` + meme(128 + jw / 2, 66 + js * 0.36, JOKE[i], js) + text(20, 137, a.head, { f: B, s: 22, c: INK, ls: -0.015 }) + p(164).body) }; });
+      const W = phone ? 440 : 880, m = 26, g = grid(ABOUT, phone ? 1 : 2, W - 2 * m, 20, (a, x, w, i) => { const p = (y) => para(18, y, a.text, w - 36, { f: R, s: phone ? 17 : 15.5, c: INK, lh: 1.32 }), jw = w - 112, js = Math.min(33, fit(JOKE[i].toUpperCase(), jw, I));
+        return { h: p(0).h + 100, paint: (y, h) => st(m + x, m + y, [-0.9, 0.8, 0.7, -0.8][i % 4], rect(0, 0, w, h, FILL[i], 14) + `<g transform="translate(48 43) scale(.6) rotate(${[-6, 5][i % 2]})">${DOODLE[i]()}</g>` + meme(94 + jw / 2, 44 + js * 0.36, JOKE[i], js) + text(18, 91, a.head, { f: B, s: 19, c: INK, ls: -0.015 }) + p(112).body) }; });
       return { w: W, h: g.h + 2 * m + 4, defs, body: lid(t, W, g.h + 2 * m + 4) + g.body };
     },
     stack(t, phone) {
-      const W = phone ? 440 : 880, m = 26; let y = 60, b = '';
+      const W = phone ? 440 : 880, m = 26; let y = 20, b = '';
       STACK.forEach((k, i) => {
-        const s = k.title, w = tw(s, 25, B) + 34; b += st(m + w / 2, y, [-3, 2, -2, 3, -2, 2][i], rect(-w / 2, -24, w, 41, INK, 9) + text(0, 5, s, { f: B, s: 25, c: '#ffffff', a: 'middle' })); y += 36;
-        const fl = flow(k.items, W - 2 * m, (it) => tw(it[0], 18, B) + 62, 15, 62);
-        fl.at.forEach((c, j) => { const lt = c.it[3] === '000000', bg = `#${c.it[1]}`; b += st(m + c.x + c.w / 2, y + c.y + 24, [-3, 2, -1.5, 3, -2, 1.5, 2.5][(j * 3 + i) % 7], rect(-c.w / 2, -21, c.w, 42, bg, [21, 8, 14][(j + i) % 3]) + logo(c.it, -c.w / 2 + 15, -11, 22, `#${c.it[3] ?? 'ffffff'}`) + text(-c.w / 2 + 46, 6.5, c.it[0], { f: B, s: 18, c: lt ? '#000000' : '#ffffff' })); });
-        y += fl.h + 40;
+        // The group's name is the first sticker in its row.
+        const fl = flow([[k.title, '17151f'], ...k.items], W - 2 * m, (it) => tw(it[0], it[2] ? 16 : 19, B) + (it[2] ? 52 : 28), 13, 50);
+        fl.at.forEach((c, j) => { const lt = c.it[3] === '000000', bg = `#${c.it[1]}`; b += st(m + c.x + c.w / 2, y + c.y + 24, [-3, 2, -1.5, 3, -2, 1.5, 2.5][(j * 3 + i) % 7], rect(-c.w / 2, -18, c.w, 36, bg, [18, 7, 12][(j + i) % 3]) + (c.it[2] ? logo(c.it, -c.w / 2 + 12, -9.5, 19, `#${c.it[3] ?? 'ffffff'}`) : '') + text(-c.w / 2 + (c.it[2] ? 39 : 14), 6, c.it[0], { f: B, s: c.it[2] ? 16 : 19, c: lt ? '#000000' : '#ffffff' })); });
+        y += fl.h + 12;
       });
-      return { w: W, h: y - 30, defs, body: lid(t, W, y - 30) + b };
+      return { w: W, h: y + 6, defs, body: lid(t, W, y + 6) + b };
     },
     activity(t, phone, d) {
       const W = phone ? 440 : 880, m = 28, ws = phone ? d.lastYear.slice(-24) : d.lastYear, sw = (W - 2 * m - 36) / ws.length, gh = 7 * sw + 34, H = gh + (phone ? 350 : 214), G = ['#e6eadf', '#b9ec8d', '#7ed957', '#3fae4a', '#1c6e35']; let b = lid(t, W, H);
