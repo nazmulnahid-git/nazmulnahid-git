@@ -843,4 +843,7 @@ ${details}
   console.log(`Built ${readdirSync(ASSETS).length} SVGs. Last year: ${d.total12}, streak: ${d.current.len}, longest: ${d.longest.len}, all-time: ${d.totalAll}`);
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+// Shared with scripts/variants/ (README.1.md to README.18.md), which only imports; the build runs when called directly.
+export { ABOUT, FACTS, HEADLINE, ICONS, INTRO, LINKS, NAME, ROLE, STACK, fetchData };
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e); process.exit(1); });

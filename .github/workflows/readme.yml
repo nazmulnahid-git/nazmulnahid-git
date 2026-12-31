@@ -23,8 +23,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Draw panels
-        run: node scripts/build.mjs
+      - name: Draw today's design
+        run: node scripts/rotate.mjs
         env:
           # Optional: a personal token (read:user) in a STATS_TOKEN secret counts private contributions too.
           GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || github.token }}
@@ -32,5 +32,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add README.md assets
+          git add 'README*.md' assets
           git diff --cached --quiet || git commit -m "Redraw README stats" && git push
