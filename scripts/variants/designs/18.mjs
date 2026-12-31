@@ -1,6 +1,6 @@
 // 18. Manga: a black-and-white comic strip, inked by hand. Every line goes through a slight wobble.
 import { FACTS, NAME, ROLE, STACK } from '../../build.mjs';
-import { ABOUT, circle, fit, fmt, grid, icon, logo, months, n1, para, path, poly, rect, text, tw } from '../lib.mjs';
+import { ABOUT, circle, fit, fmt, grid, icon, logo, months, n1, para, poly, rect, text, tw } from '../lib.mjs';
 
 const B = 'NationalPark-Bold', R = 'NationalPark-Regular', X = 'Boldonse-Regular', K = '#111111', W_ = '#ffffff';
 const defs = '<filter id="ink" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4.5" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="pen"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter><pattern id="t1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.25" fill="#111"/></pattern><pattern id="t2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r="2" fill="#111"/></pattern><pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V6" stroke="#111" stroke-width="1.5"/></pattern>';
@@ -8,7 +8,7 @@ const ink = (s) => `<g filter="url(#ink)">${s}</g>`, pen = (s) => `<g filter="ur
 const L = (d, w = 3, f = 'none') => `<path d="${d}" fill="${f}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 let clip = 0;
 // A panel: art is clipped to its frame, which may be slanted. pts are the corners.
-const panel = (pts, art, over = '') => { const id = `p${clip++}`, d = `M${pts.map((p) => p.join(' ')).join('L')}Z`; return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><path d="${d}" fill="#fff"/>${art}</g>${ink(L(d, 5))}${over}`; };
+const panel = (pts, art, over = '') => { const id = `p${clip++}`, d = `M${pts.map((p) => p.join(' ')).join('L')}Z`; return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><path d="${d}" fill="#fff"/>${art}</g>${ink(L(d, 4))}${over}`; };
 // Lines rushing toward (cx, cy), leaving a clear middle
 const rush = (cx, cy, r0, r1, n = 64) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + Math.sin(i * 7.3) * 0.05, w = 0.008 + 0.014 * Math.abs(Math.sin(i * 3.7)), r = r0 * (1 + 0.28 * Math.abs(Math.sin(i * 5.1))); return poly([[cx + r * Math.cos(a), cy + r * 0.75 * Math.sin(a)], [cx + r1 * Math.cos(a - w), cy + r1 * Math.sin(a - w)], [cx + r1 * Math.cos(a + w), cy + r1 * Math.sin(a + w)]], K); }).join('');
 // Speech bubble around centred lettering, tail pointing to (tx, ty)
@@ -37,41 +37,42 @@ export default {
     return { w, h: 40, defs, body: ink(rect(3, 3, w - 6, 33, l.primary ? K : W_, 3, ` stroke="${t.rim ?? K}" stroke-width="3.5"`)) + pen(text(w / 2, 25.5, l.label, { f: B, s: 18, c: l.primary ? W_ : K, a: 'middle' })) };
   },
   panels: {
+    // One strip, kept short: the profile shows it about 850px wide, so the whole opening fits on a screen.
     hero(t, phone) {
-      clip = 0; const W = phone ? 440 : 880, g = 12; let b = '';
-      const name = (x, y, s) => pen(text(x, y, NAME, { f: X, s, c: K }));
+      clip = 0; const W = phone ? 440 : 880; let b = '';
+      const place = FACTS[2][2], says = ['Building', 'multi-tenant', 'SaaS platforms', 'at scale.'], tone = (x, y, w, h) => rect(x, y, w, h, 'url(#t1)', 0, ' fill-opacity=".45"');
+      const talk = (x0, w, y, h, slant, fx, bx) => panel([[x0 + slant, y], [x0 + w, y], [x0 + w, y + h], [x0 - slant, y + h]], ink(rush(fx, y + h * 0.56, 118, 560, 70)) + `<g transform="translate(${fx} ${y + h * 0.56}) scale(.5)">${face()}</g>`, bubble(bx, y + h * 0.47, says, 20, fx + 72, y + h * 0.78));
       if (phone) {
-        const s = fit(NAME, 412, X); b += name(12, 58, s) + pen(text(14, 92, `${ROLE} at AppifyLab`, { f: B, s: 20, c: K }));
-        b += panel([[12, 110], [428, 110], [428, 300], [12, 330]], `<g transform="translate(12 110)">${city(416, 222, 3)}</g>`, caption(24, 122, FACTS[2][2]));
-        b += panel([[12, 344], [428, 314], [428, 640], [12, 640]], rect(0, 300, 440, 350, 'url(#t1)', 0, ' fill-opacity=".45"') + `<g transform="translate(220 474) scale(1.04)">${back()}</g>`, sfx(30, 420, 'TAP', 26, -12) + sfx(334, 398, 'TAP', 22, 10));
-        b += panel([[12, 654], [428, 654], [428, 1010], [12, 1010]], ink(rush(220, 890, 190, 480)) + `<g transform="translate(220 890) scale(.82)">${face()}</g>`, bubble(222, 712, ['Building multi-tenant', 'SaaS platforms at scale.'], 22, 262, 830));
-        return page(t, W, 1050, `<g transform="translate(0 28)">${b}</g>`);
+        b += pen(text(12, 66, NAME, { f: X, s: fit(NAME, 412, X), c: K }) + text(14, 98, `${ROLE} at AppifyLab`, { f: B, s: 20, c: K }));
+        b += panel([[12, 116], [226, 116], [206, 306], [12, 306]], `<g transform="translate(12 116)">${city(214, 190, 3)}</g>`, caption(20, 268, place, 16));
+        b += panel([[238, 116], [428, 116], [428, 306], [218, 306]], tone(210, 110, 230, 200) + `<g transform="translate(326 212) scale(.66)">${back()}</g>`, sfx(384, 264, 'TAP', 15, 10));
+        b += talk(12, 416, 318, 214, 0, 104, 308);
+        return page(t, W, 558, `<g transform="translate(0 14)">${b}</g>`);
       }
-      const s = fit(NAME, 560, X); b += name(14, 66, s) + pen(text(866, 42, ROLE, { f: B, s: 21, c: K, a: 'end' }) + text(866, 68, 'at AppifyLab', { f: R, s: 21, c: K, a: 'end' }));
-      b += panel([[12, 90], [400, 90], [352, 300], [12, 300]], `<g transform="translate(12 90)">${city(400, 210, 3)}</g>`, caption(26, 104, FACTS[2][2]));
-      b += panel([[414, 90], [868, 90], [868, 420], [339, 420]], rect(330, 90, 550, 330, 'url(#t1)', 0, ' fill-opacity=".45"') + `<g transform="translate(622 254)">${back()}</g>`, sfx(412, 210, 'TAP', 30, -12) + sfx(776, 178, 'TAP', 26, 10) + sfx(786, 300, 'TAP', 20, 4));
-      b += panel([[12, 314], [349, 314], [325, 420], [12, 420]], ink(rush(170, 368, 128, 330, 54)), pen(text(168, 352, 'Working on', { f: R, s: 18, c: K, a: 'middle' }) + text(168, 376, 'EzyCourse, EzyStudio', { f: B, s: 20, c: K, a: 'middle' }) + text(168, 400, 'and EzyCommunity', { f: B, s: 20, c: K, a: 'middle' })));
-      b += panel([[12, 434], [868, 434], [868, 740], [12, 740]], ink(rush(250, 610, 215, 900, 90)) + `<g transform="translate(250 610) scale(.86)">${face()}</g>`, bubble(642, 580, ['Building multi-tenant', 'SaaS platforms', 'at scale.'], 30, 432, 654));
-      return page(t, W, 790, `<g transform="translate(0 38)">${b}</g>`);
+      b += pen(text(14, 64, NAME, { f: X, s: fit(NAME, 390, X), c: K }) + text(866, 38, `${ROLE} at AppifyLab`, { f: B, s: 19, c: K, a: 'end' }) + text(866, 63, 'Working on EzyCourse, EzyStudio and EzyCommunity', { f: R, s: 17, c: K, a: 'end' }));
+      b += panel([[12, 84], [240, 84], [212, 324], [12, 324]], `<g transform="translate(12 84)">${city(228, 240, 3)}</g>`, caption(22, 284, place, 16));
+      b += panel([[252, 84], [482, 84], [454, 324], [224, 324]], tone(220, 80, 270, 250) + `<g transform="translate(354 200) scale(.76)">${back()}</g>`, sfx(258, 126, 'TAP', 17, -12) + sfx(436, 118, 'TAP', 15, 10));
+      b += talk(480, 388, 84, 240, 14, 566, 748);
+      return page(t, W, 348, `<g transform="translate(0 12)">${b}</g>`);
     },
     about(t, phone) {
-      clip = 0; const W = phone ? 440 : 880, g = grid(ABOUT, phone ? 1 : 2, W - 24, 14, (a, x, w, i) => { const tone = i % 4, p = (y) => para(x + 132, y, a.text, w - 156, { f: R, s: 17, c: K, lh: 1.32 });
-        return { h: Math.max(136, p(0).h + 74), paint: (y, h) => { const X0 = x + 12, Y = y + 12, sl = i % 2 ? 10 : -10, art = tone === 0 ? rect(X0, Y, 116, h, K) : tone === 1 ? rect(X0, Y, 116, h, 'url(#t1)') : tone === 2 ? ink(rush(X0 + 56, Y + h / 2, 40, 170, 40)) : rect(X0, Y, 116, h, 'url(#ht)');
-          return panel([[X0, Y], [X0 + w, Y], [X0 + w, Y + h], [X0, Y + h]], `<clipPath id="a${i}"><path d="M${X0} ${Y}H${X0 + 108 + sl}L${X0 + 108 - sl} ${Y + h}H${X0}Z"/></clipPath><g clip-path="url(#a${i})">${art}</g>${ink(L(`M${X0 + 108 + sl} ${Y}L${X0 + 108 - sl} ${Y + h}`, 4))}`, ink(circle(X0 + 54, Y + h / 2, 34, W_, ` stroke="${K}" stroke-width="4"`) + icon(a.icon, X0 + 35, Y + h / 2 - 19, 38, K, 2.2)) + `<g transform="translate(12 0)">${pen(text(x + 132, Y + 38, a.head, { f: B, s: 23, c: K }) + p(Y + 64).body)}</g>`); } }; });
+      clip = 0; const W = phone ? 440 : 880, s = phone ? 17 : 15.5, bw = phone ? 84 : 76, g = grid(ABOUT, phone ? 1 : 2, W - 24, 10, (a, x, w, i) => { const tone = i % 4, p = (y) => para(x + bw + 20, y, a.text, w - bw - 36, { f: R, s, c: K, lh: 1.3 });
+        return { h: p(0).h + (phone ? 58 : 52), paint: (y, h) => { const X0 = x + 12, Y = y + 12, sl = i % 2 ? 6 : -6, art = tone === 0 ? rect(X0, Y, bw + 8, h, K) : tone === 1 ? rect(X0, Y, bw + 8, h, 'url(#t1)') : tone === 2 ? ink(rush(X0 + bw / 2, Y + h / 2, 32, 130, 36)) : rect(X0, Y, bw + 8, h, 'url(#ht)');
+          return panel([[X0, Y], [X0 + w, Y], [X0 + w, Y + h], [X0, Y + h]], `<clipPath id="a${i}"><path d="M${X0} ${Y}H${X0 + bw + sl}L${X0 + bw - sl} ${Y + h}H${X0}Z"/></clipPath><g clip-path="url(#a${i})">${art}</g>${ink(L(`M${X0 + bw + sl} ${Y}L${X0 + bw - sl} ${Y + h}`, 3))}`, ink(circle(X0 + bw / 2, Y + h / 2, 24, W_, ` stroke="${K}" stroke-width="3"`) + icon(a.icon, X0 + bw / 2 - 13, Y + h / 2 - 13, 26, K, 2.2)) + `<g transform="translate(12 0)">${pen(text(x + bw + 20, Y + 28, a.head, { f: B, s: phone ? 21 : 19, c: K }) + p(Y + (phone ? 51 : 48)).body)}</g>`); } }; });
       return page(t, W, g.h + 24, g.body);
     },
     stack(t, phone) {
-      clip = 0; const W = phone ? 440 : 880, g = grid(STACK, phone ? 1 : 2, W - 24, 14, (k, x, w, i) => { const cols = 2, rows = Math.ceil(k.items.length / cols);
-        return { h: 76 + rows * 35, paint: (y, h) => { const X0 = x + 12, Y = y + 12, dark = i % 3 === 0, th = 48; return panel([[X0, Y], [X0 + w, Y], [X0 + w, Y + h], [X0, Y + h]], rect(X0, Y, w, th, dark ? K : i % 3 === 1 ? 'url(#t1)' : 'url(#ht)') + ink(L(`M${X0} ${Y + th}H${X0 + w}`, 4)), (dark ? pen(text(X0 + 20, Y + 33, k.title, { f: B, s: 23, c: W_ })) : caption(X0 + 12, Y + 7, k.title, 19)) + pen(k.items.map((it, j) => { const xx = X0 + 22 + (j % cols) * ((w - 24) / cols), yy = Y + 82 + Math.floor(j / cols) * 35; return logo(it, xx, yy - 17, 21, K) + text(xx + 33, yy, it[0], { f: B, s: 18, c: K }); }).join(''))); } }; });
+      clip = 0; const W = phone ? 440 : 880, cols = phone ? 2 : 3, lh = phone ? 32 : 28, s = phone ? 17 : 14, g = grid(STACK, phone ? 1 : 2, W - 24, 10, (k, x, w, i) => { const rows = Math.ceil(k.items.length / cols), th = 36;
+        return { h: th + 14 + rows * lh, paint: (y, h) => { const X0 = x + 12, Y = y + 12, dark = i % 3 === 0; return panel([[X0, Y], [X0 + w, Y], [X0 + w, Y + h], [X0, Y + h]], rect(X0, Y, w, th, dark ? K : i % 3 === 1 ? 'url(#t1)' : 'url(#ht)') + ink(L(`M${X0} ${Y + th}H${X0 + w}`, 3)), (dark ? pen(text(X0 + 16, Y + 25, k.title, { f: B, s: 19, c: W_ })) : caption(X0 + 8, Y + 4, k.title, 15.5)) + pen(k.items.map((it, j) => { const xx = X0 + (phone ? 16 : 12) + (j % cols) * ((w - (phone ? 10 : 22)) / cols), yy = Y + th + 7 + lh * 0.68 + Math.floor(j / cols) * lh; return logo(it, xx, yy - 14, 18, K) + text(xx + 24, yy, it[0], { f: B, s, c: K }); }).join(''))); } }; });
       return page(t, W, g.h + 24, g.body);
     },
     activity(t, phone, d) {
-      clip = 0; const W = phone ? 440 : 880, H = phone ? 560 : 370, ms = months(d), max = Math.max(...ms.map((m) => m.total)), ay = phone ? 300 : 12, x0 = phone ? 12 : 384, w = W - x0 - 12, h = phone ? 248 : 346;
-      const cx = phone ? 220 : 184, P1 = phone ? [[12, 12], [428, 12], [428, 270], [12, 286]] : [[12, 12], [398, 12], [348, 358], [12, 358]], cy = phone ? 128 : 172, num = fmt(d.total12), big = phone ? 58 : 48;
-      let b = panel(P1, ink(rush(cx, cy, phone ? 176 : 164, 520, 80)), pen(text(cx, cy + 10, num, { f: X, s: big, c: K, a: 'middle' }) + text(cx, cy + 52, 'contributions', { f: B, s: 25, c: K, a: 'middle' }) + text(cx, cy + 78, 'in the last year!', { f: B, s: 25, c: K, a: 'middle' })));
-      const tl = phone ? x0 : 412, bl = phone ? x0 : 362, st = (W - 34 - (phone ? 24 : 424)) / 12, base = ay + h - 40; let bars = '';
-      ms.forEach((m, i) => { const bh = Math.max(4, (m.total / max) * (h - 130)), x = (phone ? 26 : 416) + i * st; bars += rect(x, base - bh, st - 8, bh, m.total === max ? K : i % 2 ? 'url(#t2)' : 'url(#ht)', 0, ` stroke="${K}" stroke-width="3"`); });
-      b += panel([[tl, ay + (phone ? 0 : 0)], [868 - (phone ? 440 : 0), ay], [868 - (phone ? 440 : 0), ay + h], [bl, ay + h]], ink(bars + L(`M0 ${base}H${W}`, 4)), pen(ms.map((m, i) => text((phone ? 26 : 416) + i * st + (st - 8) / 2, base + 25, m.name.slice(0, phone ? 1 : 3), { f: B, s: 16, c: K, a: 'middle' })).join('')) + bubble(phone ? 140 : 556, ay + (phone ? 66 : 82), [`${d.longest.len} days in a row,`, `${fmt(d.totalAll)} since ${Math.min(...d.years)}.`], phone ? 18 : 21, (phone ? 26 : 416) + 9.2 * st, base - 0.62 * (h - 130)));
+      clip = 0; const W = phone ? 440 : 880, ms = months(d), max = Math.max(...ms.map((m) => m.total)), ay = phone ? 214 : 12, h = phone ? 232 : 224, H = ay + h + 12, R0 = W - 12;
+      const P1 = phone ? [[12, 12], [428, 12], [428, 188], [12, 202]] : [[12, 12], [350, 12], [318, 236], [12, 236]], cx = phone ? 220 : 170, cy = phone ? 82 : 104;
+      let b = panel(P1, ink(rush(cx, cy + 14, phone ? 158 : 142, 460, 74)), pen(text(cx, cy + 8, fmt(d.total12), { f: X, s: phone ? 46 : 40, c: K, a: 'middle' }) + text(cx, cy + 40, 'contributions', { f: B, s: 21, c: K, a: 'middle' }) + text(cx, cy + 63, 'in the last year!', { f: B, s: 21, c: K, a: 'middle' })));
+      const x0 = phone ? 26 : 364, st = (R0 - 6 - x0) / 12, base = ay + h - 32, top = h - 74, bh = (m) => Math.max(4, (m.total / max) * top);
+      const bars = ms.map((m, i) => rect(x0 + i * st, base - bh(m), st - 8, bh(m), W_) + rect(x0 + i * st, base - bh(m), st - 8, bh(m), m.total === max ? K : i % 2 ? 'url(#t2)' : 'url(#ht)', 0, ` stroke="${K}" stroke-width="3"`)).join('');
+      b += panel([[phone ? 12 : 362, phone ? ay : ay], [R0, ay], [R0, ay + h], [phone ? 12 : 330, ay + h]], ink(bars + L(`M0 ${base}H${W}`, 3)), pen(ms.map((m, i) => text(x0 + i * st + (st - 8) / 2, base + 21, m.name.slice(0, phone ? 1 : 3), { f: B, s: phone ? 16 : 15, c: K, a: 'middle' })).join('')) + bubble(phone ? 140 : 530, ay + 58, [`${d.longest.len} days in a row,`, `${fmt(d.totalAll)} since ${Math.min(...d.years)}.`], 18, x0 + 9.2 * st, base - bh(ms[9]) - 6));
       return page(t, W, H, b);
     },
   },
