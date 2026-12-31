@@ -2,8 +2,45 @@ name: Redraw README
 
 on:
   schedule:
-    - cron: '30 18 * * *' # 00:30 in Dhaka
+    # Dhaka times: 00:07, then backups at 02:37, 05:07, 09:37 and 15:37, because GitHub starts scheduled
+    # runs late and sometimes skips one. Once a day's README is done, the later runs do nothing.
+    - cron: '7 18 * * *'
+    - cron: '37 20 * * *'
+    - cron: '7 23 * * *'
+    - cron: '37 3 * * *'
+    - cron: '37 9 * * *'
   workflow_dispatch:
+    inputs:
+      design:
+        description: Design to show
+        type: choice
+        default: Next design
+        options:
+          - Next design
+          - Same design
+          - 0 Original
+          - 1 Index
+          - 2 Tenants
+          - 3 Session
+          - 4 Letterpress
+          - 5 Departures
+          - 6 Ridgeline
+          - 7 Blueprint
+          - 8 Mosaic
+          - 9 Transit
+          - 10 Receipt
+          - 11 Editor
+          - 12 Monitor
+          - 13 Reference
+          - 14 Keycaps
+          - 15 Branches
+          - 16 Arcade
+          - 17 Stickers
+          - 18 Manga
+      days:
+        description: Days to keep it, counting today (0 = until I change it)
+        type: string
+        default: '1'
   push:
     branches: [main]
     paths: [scripts/**, .github/workflows/readme.yml]
@@ -13,19 +50,29 @@ permissions:
 
 concurrency:
   group: readme
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # the latest, even if this run waited for another one
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Draw today's design
-        run: node scripts/rotate.mjs
+      - name: Draw the README
+        run: |
+          case "$EVENT" in
+            schedule) node scripts/rotate.mjs --nightly ;;
+            workflow_dispatch) node scripts/rotate.mjs "$DESIGN" "$DAYS" ;;
+            *) node scripts/rotate.mjs ;;
+          esac
         env:
+          EVENT: ${{ github.event_name }}
+          DESIGN: ${{ inputs.design }}
+          DAYS: ${{ inputs.days }}
           # Optional: a personal token (read:user) in a STATS_TOKEN secret counts private contributions too.
           GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || github.token }}
       - name: Commit if anything changed
